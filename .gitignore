@@ -1,0 +1,4 @@
+.env
+memory_data/gemini_key_state.json
+__pycache__/
+*.pyc

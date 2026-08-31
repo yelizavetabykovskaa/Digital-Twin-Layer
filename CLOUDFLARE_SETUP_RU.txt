@@ -1,0 +1,54 @@
+SELF / Lifestyle Memory Card Layer — Cloudflare image generation
+
+Что изменено
+------------
+- Gemini остаётся для анализа VIDEO + AUDIO, semantic memory и embeddings.
+- Локальный ComfyUI полностью убран из цепочки генерации изображений.
+- Каждая memory card теперь генерируется через Cloudflare Workers AI.
+- Модель по умолчанию: @cf/black-forest-labs/flux-1-schnell
+- Результат Cloudflare (Base64 JPEG) сохраняется в memory_data\cards\*.jpg
+- На обычном видео создаётся 20 изображений: 0-5%, 5-10%, ... 95-100%.
+
+Перед запуском в PowerShell
+--------------------------
+$env:GEMINI_API_KEY="ВАШ_GEMINI_KEY"
+$env:CLOUDFLARE_ACCOUNT_ID="ВАШ_ACCOUNT_ID"
+$env:CLOUDFLARE_API_TOKEN="ВАШ_WORKERS_AI_TOKEN"
+
+Необязательно:
+$env:CLOUDFLARE_IMAGE_MODEL="@cf/black-forest-labs/flux-1-schnell"
+$env:CLOUDFLARE_IMAGE_STEPS="4"
+
+Для теста только одной карточки:
+$env:TEST_MODE="true"
+
+Для обычной обработки всех 20 карточек:
+$env:TEST_MODE="false"
+
+Запуск (пример)
+---------------
+uvicorn app_experience_memory:app --host 127.0.0.1 --port 8000 --reload
+
+Проверка
+--------
+Откройте: http://127.0.0.1:8000/health
+Должно быть:
+  "gemini_configured": true
+  "cloudflare_configured": true
+  "image_model": "@cf/black-forest-labs/flux-1-schnell"
+
+Как работает /encode
+--------------------
+1. Backend принимает видео.
+2. Загружает видео в Gemini и анализирует весь VIDEO + AUDIO.
+3. Получает ровно 20 semantic records по 5% видео.
+4. Для каждого record строит grounded image prompt.
+5. Backend делает POST в Cloudflare Workers AI.
+6. Cloudflare FLUX генерирует картинку и возвращает result.image (Base64).
+7. Backend декодирует JPEG и сохраняет его в memory_data\cards.
+8. Путь изображения и semantic metadata сохраняются в SQLite.
+
+Безопасность
+------------
+CLOUDFLARE_API_TOKEN должен находиться только в backend environment variables.
+Не вставляйте токен в HTML/JavaScript frontend.

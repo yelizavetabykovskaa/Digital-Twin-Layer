@@ -1,0 +1,21 @@
+SELF — sanitized copy of the latest full working prototype archive.
+
+Included:
+- Python backend (app_experience_memory.py)
+- Gemini key router
+- Full HTML frontend
+- START_SELF.bat / START_SELF_SAFE.bat
+- requirements.txt
+- setup/readme files
+- empty memory_data directory structure
+
+Removed for security/privacy:
+- .env with API credentials
+- local memory/account SQLite database
+- __pycache__ compiled files
+
+Before launch:
+1. Copy .env.example to .env.
+2. Add your current API credentials to .env.
+3. Install requirements.txt.
+4. Run START_SELF_SAFE.bat or START_SELF.bat.
