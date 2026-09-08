@@ -2436,7 +2436,12 @@ async function previewPasswordHash(value){
     return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
   }catch(_){return btoa(unescape(encodeURIComponent(value||"")))}
 }
-function authApiBase(){return (localStorage.getItem("self_api_base")||"http://127.0.0.1:8001").replace(/\/$/,"")}
+const API_BASE = (
+  localStorage.getItem("self_api_base") ||
+  ((location.protocol === "http:" || location.protocol === "https:")
+    ? location.origin
+    : "http://127.0.0.1:8001")
+).replace(/\/$/, "");
 function selfAuthToken(){return localStorage.getItem("self_auth_token")||""}
 function withAuthHeaders(headers={}){const h={...(headers||{})};const token=selfAuthToken();if(token)h.Authorization=`Bearer ${token}`;return h}
 async function exportPersonalProfile(){
